@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { Plus, Minus } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 
@@ -21,11 +21,29 @@ const MenuItemCard = ({
   image,
   restaurantName,
 }: MenuItemCardProps) => {
-  const { addItem } = useCart();
+  const { addItem, items, updateQuantity } = useCart();
+
+  const cartItem = items.find((item) => item.id === id);
+  const quantity = cartItem?.quantity || 0;
 
   const handleAddToCart = () => {
     addItem({ id, name, price, image, restaurantName });
     toast.success(`${name} ditambahkan ke keranjang`);
+  };
+
+  const handleIncrease = () => {
+    if (quantity === 0) {
+      handleAddToCart();
+    } else {
+      updateQuantity(id, quantity + 1);
+    }
+  };
+
+  const handleDecrease = () => {
+    updateQuantity(id, quantity - 1);
+    if (quantity === 1) {
+      toast.info(`${name} dihapus dari keranjang`);
+    }
   };
 
   return (
@@ -48,13 +66,37 @@ const MenuItemCard = ({
               className="w-full h-full object-cover"
             />
           </div>
-          <Button
-            size="sm"
-            className="rounded-full w-8 h-8 p-0"
-            onClick={handleAddToCart}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
+          {quantity === 0 ? (
+            <Button
+              size="sm"
+              className="rounded-full w-8 h-8 p-0"
+              onClick={handleIncrease}
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          ) : (
+            <div className="flex items-center gap-2 bg-background border border-border rounded-full px-2 py-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6 rounded-full hover:bg-accent"
+                onClick={handleDecrease}
+              >
+                <Minus className="h-3 w-3" />
+              </Button>
+              <span className="text-sm font-semibold min-w-[1.5rem] text-center">
+                {quantity}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6 rounded-full hover:bg-accent"
+                onClick={handleIncrease}
+              >
+                <Plus className="h-3 w-3" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </Card>
