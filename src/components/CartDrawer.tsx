@@ -13,6 +13,15 @@ const CartDrawer = () => {
     setIsCartOpen(false);
   };
 
+  // Group items by restaurant
+  const groupedItems = items.reduce((acc, item) => {
+    if (!acc[item.restaurantName]) {
+      acc[item.restaurantName] = [];
+    }
+    acc[item.restaurantName].push(item);
+    return acc;
+  }, {} as Record<string, typeof items>);
+
   return (
     <Sheet open={isCartOpen} onOpenChange={setIsCartOpen}>
       <SheetContent className="w-full sm:max-w-lg flex flex-col">
@@ -31,51 +40,60 @@ const CartDrawer = () => {
         ) : (
           <>
             <div className="flex-1 overflow-y-auto py-4">
-              <div className="space-y-4">
-                {items.map((item) => (
-                  <div key={item.id} className="flex gap-3">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-16 h-16 rounded-lg object-cover"
-                    />
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-sm">{item.name}</h4>
-                      <p className="text-xs text-muted-foreground">{item.restaurantName}</p>
-                      <p className="text-primary font-bold text-sm mt-1">
-                        Rp {item.price.toLocaleString('id-ID')}
-                      </p>
+              <div className="space-y-6">
+                {Object.entries(groupedItems).map(([restaurantName, restaurantItems]) => (
+                  <div key={restaurantName} className="space-y-3">
+                    <div className="flex items-center gap-2 px-1">
+                      <h3 className="font-bold text-sm text-foreground">{restaurantName}</h3>
+                      <div className="flex-1 h-px bg-border"></div>
                     </div>
-                    <div className="flex flex-col items-end justify-between">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => removeItem(item.id)}
-                      >
-                        <Trash2 className="h-3 w-3 text-destructive" />
-                      </Button>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-7 w-7 rounded-full"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        >
-                          <Minus className="h-3 w-3" />
-                        </Button>
-                        <span className="text-sm font-semibold w-6 text-center">
-                          {item.quantity}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-7 w-7 rounded-full"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </Button>
-                      </div>
+                    <div className="space-y-3">
+                      {restaurantItems.map((item) => (
+                        <div key={item.id} className="flex gap-3">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-16 h-16 rounded-lg object-cover"
+                          />
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-sm">{item.name}</h4>
+                            <p className="text-primary font-bold text-sm mt-1">
+                              Rp {item.price.toLocaleString('id-ID')}
+                            </p>
+                          </div>
+                          <div className="flex flex-col items-end justify-between">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => removeItem(item.id)}
+                            >
+                              <Trash2 className="h-3 w-3 text-destructive" />
+                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-7 w-7 rounded-full"
+                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                              >
+                                <Minus className="h-3 w-3" />
+                              </Button>
+                              <span className="text-sm font-semibold w-6 text-center">
+                                {item.quantity}
+                              </span>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-7 w-7 rounded-full"
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                              >
+                                <Plus className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 ))}
